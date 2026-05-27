@@ -5,7 +5,7 @@ from app.config import settings
 
 
 def _context_block(state: dict) -> str:
-    local = state.get("retrieved_context", [])[:7]
+    local = state.get("retrieved_context", [])[:12]
     web = state.get("web_context", [])[:3]
 
     lines: list[str] = []
@@ -13,8 +13,11 @@ def _context_block(state: dict) -> str:
     for item in local:
         title = item.get("title", "Untitled")
         text = (item.get("text") or "")[:1200]
-        score = item.get("metadata", {}).get("retrieval_score")
-        lines.append(f"LOCAL [{title} | score={score}]:\n{text}")
+        metadata = item.get("metadata", {}) or {}
+        score = metadata.get("retrieval_score")
+        bucket = metadata.get("source_bucket", item.get("source_bucket", "unknown"))
+        reason = metadata.get("retrieval_reason", "matched query")
+        lines.append(f"LOCAL [{bucket} | {title} | score={score} | {reason}]:\n{text}")
 
     for item in web:
         lines.append(f"WEB [{item.get('title', 'Untitled')}]:\n{item.get('snippet', '')}")
